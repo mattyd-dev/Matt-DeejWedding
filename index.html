@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matt & Deej — Wedding Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0f1e35; --navy-mid: #1a2e4a; --navy-light: #243d5f;
+    --slate: #3a4a5c; --silver: #8a96a3; --mist: #c8cdd3;
+    --fog: #e8eaec; --white: #f7f8f9; --ink: #1a1f26;
+    --accent: #d4c5a9; --accent-dark: #b8a88a;
+  }
+  html, body { min-height: 100vh; background: var(--white); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+  .app { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  header { text-align: center; padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--fog); margin-bottom: 2.5rem; }
+  header .eyebrow { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--silver); margin-bottom: 1rem; }
+  header h1 { font-family: 'Cormorant Garamond', serif; font-size: 58px; font-weight: 300; color: var(--navy); line-height: 1.1; }
+  header h1 em { font-style: italic; color: var(--slate); }
+  header .date-chip { display: inline-block; margin-top: 1.2rem; padding: 6px 20px; border: 1px solid var(--mist); border-radius: 20px; font-size: 12px; color: var(--silver); letter-spacing: 0.06em; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--fog); margin-bottom: 2rem; overflow-x: auto; gap: 0; }
+  .tab { padding: 13px 22px; font-size: 13px; color: var(--silver); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; font-family: 'DM Sans', sans-serif; transition: color 0.2s; }
+  .tab:hover { color: var(--navy); }
+  .tab.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card { background: #fff; border: 1px solid var(--fog); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--navy); margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--silver); margin-bottom: 1.25rem; }
+
+  .vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:640px){ .vision-grid { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2,1fr) !important; } .drinks-grid { grid-template-columns: 1fr !important; } }
+
+  /* Matt = light navy blue, Deej = light pink */
+  .vision-card { background: #d6e4f0; border-radius: 12px; padding: 1.5rem; color: var(--navy); border: 1px solid #b8d0e8; }
+  .vision-card.deej { background: #fce8ef; border: 1px solid #f5c6d8; color: #5a1a2e; }
+  .vision-card .vname { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #4a7aa8; margin-bottom: 0.5rem; }
+  .vision-card.deej .vname { color: #c0607a; }
+  .vision-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; color: var(--navy); margin-bottom: 1rem; }
+  .vision-card.deej h2 { color: #7a1a35; }
+
+  .priority-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(15,30,53,0.1); }
+  .vision-card.deej .priority-row { border-bottom-color: rgba(192,96,122,0.15); }
+  .priority-row:last-child { border-bottom: none; }
+  .priority-badge { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: rgba(15,30,53,0.1); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #2a5a8a; }
+  .vision-card.deej .priority-badge { background: rgba(192,96,122,0.15); color: #c0607a; }
+  .plabel { font-size: 12px; color: #5a7a9a; margin-bottom: 2px; }
+  .vision-card.deej .plabel { color: #b07080; }
+  .pval { font-size: 13px; color: var(--navy); }
+  .vision-card.deej .pval { color: #5a1a2e; }
+
+  .deej-field { width: 100%; background: #fff0f4; border: 1px solid #f5c6d8; border-radius: 8px; padding: 10px 12px; color: #5a1a2e; font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; outline: none; }
+  .deej-field::placeholder { color: #c8909a; }
+  .deej-field:focus { border-color: #e8a0b8; }
+
+  .save-btn { padding: 9px 18px; background: var(--navy); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .save-btn:hover { background: var(--navy-mid); }
+  .saved-tag { font-size: 12px; color: var(--silver); margin-left: 10px; display: none; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: var(--navy); border-radius: 10px; padding: 1.1rem; text-align: center; color: #fff; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 300; }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; letter-spacing: 0.05em; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-btn { padding: 5px 14px; border: 1px solid var(--fog); border-radius: 20px; font-size: 12px; background: #fff; color: var(--slate); cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .filter-btn.filter-matt.active { background: #2a5a8a; color: #fff; border-color: #2a5a8a; }
+  .filter-btn.filter-deej.active { background: #c0607a; color: #fff; border-color: #c0607a; }
+  .filter-btn.filter-both.active { background: #3a7a4a; color: #fff; border-color: #3a7a4a; }
+
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .section-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--navy); }
+
+  .guest-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .guest-table th { padding: 8px 10px; text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver); font-weight: 400; border-bottom: 1px solid var(--fog); }
+  .guest-table td { padding: 11px 10px; border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--ink); vertical-align: middle; }
+  .guest-table tr:last-child td { border-bottom: none; }
+  .row-matt td { background: #eaf2f9; }
+  .row-matt:hover td { background: #daeaf5; }
+  .row-deej td { background: #fdf0f4; }
+  .row-deej:hover td { background: #fae4ec; }
+  .row-both td { background: #eef5ee; }
+  .row-both:hover td { background: #e2f0e2; }
+
+  .rsvp-select { border: none; border-radius: 20px; padding: 3px 8px; font-size: 11px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; outline: none; }
+  .rsvp-yes { background: #e8f4e8; color: #2d6a2d; }
+  .rsvp-no { background: #fde8e8; color: #8b2222; }
+  .rsvp-maybe { background: var(--fog); color: var(--slate); }
+  .rsvp-pending { background: #fdf6e8; color: #7a5c1a; }
+
+  .group-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .group-Matt { background: #d6e4f0; color: #1a2e4a; }
+  .group-Deej { background: #fce8ef; color: #7a1a35; }
+  .group-Both { background: #e8f0e8; color: #2d4a2d; }
+  .group-Other { background: var(--fog); color: var(--slate); }
+
+  .drinks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .drink-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--fog); }
+  .drink-row:last-child { border-bottom: none; }
+  .food-trucks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .truck-card { border: 1px solid var(--fog); border-radius: 10px; padding: 1rem; }
+  .truck-icon { font-size: 24px; margin-bottom: 6px; }
+  .truck-name { font-weight: 500; font-size: 14px; color: var(--navy); }
+  .truck-contact { font-size: 12px; color: var(--silver); margin-top: 2px; }
+  .truck-note { font-size: 12px; color: var(--silver); margin-top: 4px; font-style: italic; }
+
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--fog); }
+  .checklist-item:last-child { border-bottom: none; }
+  .check-box { flex-shrink: 0; width: 18px; height: 18px; border: 1.5px solid var(--mist); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: all 0.2s; }
+  .check-box.checked { background: var(--navy); border-color: var(--navy); }
+  .check-box.checked::after { content:''; display:block; width:5px; height:9px; border:2px solid #fff; border-top:none; border-left:none; transform:rotate(45deg) translateY(-1px); }
+  .check-label { font-size: 14px; color: var(--ink); line-height: 1.5; }
+  .check-label.done { text-decoration: line-through; color: var(--silver); }
+  .check-meta { font-size: 12px; color: var(--silver); margin-top: 2px; }
+
+  .add-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+  .add-input { flex: 1; min-width: 100px; padding: 9px 12px; border: 1px solid var(--fog); border-radius: 8px; font-size: 13px; color: var(--ink); background: #fff; font-family: 'DM Sans', sans-serif; outline: none; }
+  .add-input:focus { border-color: var(--mist); }
+  select.add-input { cursor: pointer; }
+  .add-btn { padding: 9px 18px; background: var(--navy); border: none; border-radius: 8px; color: #fff; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .add-btn:hover { background: var(--navy-mid); }
+  .delete-btn { background: none; border: none; color: var(--mist); font-size: 17px; cursor: pointer; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; line-height: 1; }
+  .delete-btn:hover { color: #c0392b; background: #fde8e8; }
+
+  .notes-area { width: 100%; min-height: 140px; border: 1px solid var(--fog); border-radius: 8px; padding: 12px; font-size: 14px; color: var(--ink); font-family: 'DM Sans', sans-serif; resize: vertical; outline: none; line-height: 1.6; }
+  .notes-area:focus { border-color: var(--mist); }
+
+  .budget-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--fog); }
+  .budget-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="eyebrow">Wedding Planning</div>
+    <h1>Matt <em>&</em> Deej</h1>
+    <div class="date-chip">12th July 2026</div>
+    <div style="margin-top:1.2rem;">
+      <button onclick="saveFile()" style="padding:8px 20px;background:var(--navy);border:none;border-radius:20px;color:#fff;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:0.04em;">Save & Download</button>
+      <div style="font-size:11px;color:var(--silver);margin-top:6px;">Save your changes by downloading an updated copy</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('vision',this)">Our Vision</button>
+    <button class="tab" onclick="showTab('guests',this)">Guest List</button>
+    <button class="tab" onclick="showTab('food',this)">Food & Drinks</button>
+    <button class="tab" onclick="showTab('checklist',this)">Checklist</button>
+    <button class="tab" onclick="showTab('notes',this)">Notes</button>
+  </div>
+
+  <!-- VISION -->
+  <div id="tab-vision" class="section active">
+    <div class="vision-grid">
+      <div class="vision-card">
+        <div class="vname">Matt's Vision</div>
+        <h2>Relaxed &amp; Real</h2>
+        <div class="priority-row"><div class="priority-badge">1</div><div><div class="plabel">Venue</div><div class="pval">Backyard at Mum &amp; Dad's</div></div></div>
+        <div class="priority-row"><div class="priority-badge">2</div><div><div class="plabel">Ceremony</div><div class="pval">Celebrant, simple &amp; personal</div></div></div>
+        <div class="priority-row"><div class="priority-badge">3</div><div><div class="plabel">Guest Count</div><div class="pval">Around 40–50 people</div></div></div>
+        <div class="priority-row"><div class="priority-badge">4</div><div><div class="plabel">Food</div><div class="pval">Food trucks over formal sit-down</div></div></div>
+        <div class="priority-row"><div class="priority-badge">5</div><div><div class="plabel">Music</div><div class="pval">We handle it — we've got this</div></div></div>
+        <div class="priority-row"><div class="priority-badge">6</div><div><div class="plabel">Priority</div><div class="pval">Easy, joyful, not stressful</div></div></div>
+      </div>
+      <div class="vision-card deej">
+        <div class="vname">Deej's Vision</div>
+        <h2>Add Yours</h2>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--silver);margin-bottom:4px;">Overall feeling / vibe</div>
+          <textarea class="deej-field" rows="2" placeholder="What do you want the day to feel like?" id="deej-vibe"></textarea>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--silver);margin-bottom:4px;">Must-haves</div>
+          <textarea class="deej-field" rows="2" placeholder="Non-negotiables..." id="deej-musthave"></textarea>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--silver);margin-bottom:4px;">Style ideas (decor, flowers, dress code)</div>
+          <textarea class="deej-field" rows="2" placeholder="Backyard chic? Classic? Colourful?" id="deej-style"></textarea>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--silver);margin-bottom:4px;">Things to avoid</div>
+          <textarea class="deej-field" rows="2" placeholder="Things you'd rather not have..." id="deej-avoid"></textarea>
+        </div>
+        <button class="save-btn" style="background:#c0607a;color:#fff;" onclick="saveDeej()">Save Deej's Vision</button>
+        <span class="saved-tag" id="deej-saved">Saved ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUESTS -->
+  <div id="tab-guests" class="section">
+    <div class="stats-row" id="guest-stats"></div>
+    <div class="card">
+      <div class="section-header">
+        <h3>Guest List</h3>
+        <span id="guest-count" style="font-size:13px;color:var(--silver)"></span>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterGuests('all',this)">All</button>
+        <button class="filter-btn filter-matt" onclick="filterGuests('Matt',this)">Matt's List</button>
+        <button class="filter-btn filter-deej" onclick="filterGuests('Deej',this)">Deej's List</button>
+        <button class="filter-btn filter-both" onclick="filterGuests('Both',this)">Joint</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="guest-table">
+          <thead><tr><th>Name</th><th>List</th><th>Heads</th><th>RSVP</th><th>KTD Sent</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="guest-tbody"></tbody>
+        </table>
+      </div>
+      <div class="add-row">
+        <input class="add-input" id="g-name" placeholder="Name" style="min-width:140px;">
+        <select class="add-input" id="g-list" style="max-width:130px;">
+          <option value="Matt">Matt's List</option>
+          <option value="Deej">Deej's List</option>
+          <option value="Both">Joint</option>
+        </select>
+        <select class="add-input" id="g-count" style="max-width:80px;">
+          <option value="1">1 person</option>
+          <option value="2">2 people</option>
+        </select>
+        <select class="add-input" id="g-rsvp" style="max-width:120px;">
+          <option value="pending">Pending</option>
+          <option value="yes">Yes</option>
+          <option value="maybe">Maybe</option>
+          <option value="no">No</option>
+        </select>
+        <input class="add-input" id="g-notes" placeholder="Notes">
+        <button class="add-btn" onclick="addGuest()">+ Add Guest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOD & DRINKS -->
+  <div id="tab-food" class="section">
+    <div class="card">
+      <div class="card-title">Food Trucks</div>
+      <div class="card-sub">The cool food-truck setup over a formal sit-down</div>
+      <div class="food-trucks" id="trucks-list"></div>
+      <div class="add-row">
+        <input class="add-input" id="t-name" placeholder="Truck name / type">
+        <input class="add-input" id="t-contact" placeholder="Contact">
+        <input class="add-input" id="t-note" placeholder="Note">
+        <button class="add-btn" onclick="addTruck()">+ Add Truck</button>
+      </div>
+    </div>
+    <div class="drinks-grid">
+      <div class="card" style="background:#fdf0f4;border-color:#f0c0d0;">
+        <div class="card-title" style="color:#7a1a35;">Wine</div>
+        <div class="card-sub">Deej leads on the nicer options</div>
+        <div id="wine-list"></div>
+        <div class="add-row"><input class="add-input" id="wine-input" placeholder="Add wine..."><button class="add-btn" onclick="addDrink('wine')">+</button></div>
+      </div>
+      <div class="card" style="background:#eaf2f9;border-color:#c0d8ee;">
+        <div class="card-title" style="color:#1a2e4a;">Beer</div>
+        <div class="card-sub">Matt's domain</div>
+        <div id="beer-list"></div>
+        <div class="add-row"><input class="add-input" id="beer-input" placeholder="Add beer..."><button class="add-btn" onclick="addDrink('beer')">+</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cocktails &amp; Spirits</div>
+        <div class="card-sub">Isla — speak to Jerome, Doug &amp; Andrew re: deal</div>
+        <div id="spirits-list"></div>
+        <div class="add-row"><input class="add-input" id="spirits-input" placeholder="Add cocktail / spirit..."><button class="add-btn" onclick="addDrink('spirits')">+</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Non-Alcoholic</div>
+        <div class="card-sub">Options for everyone</div>
+        <div id="nonalc-list"></div>
+        <div class="add-row"><input class="add-input" id="nonalc-input" placeholder="Add option..."><button class="add-btn" onclick="addDrink('nonalc')">+</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div id="tab-checklist" class="section">
+    <div class="card">
+      <div class="section-header">
+        <h3>Planning Checklist</h3>
+        <span id="check-progress" style="font-size:13px;color:var(--silver)"></span>
+      </div>
+      <div id="checklist-items"></div>
+      <div class="add-row">
+        <input class="add-input" id="check-input" placeholder="Add a task...">
+        <input class="add-input" id="check-note" placeholder="Note / who's responsible" style="max-width:220px;">
+        <button class="add-btn" onclick="addCheckItem()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div id="tab-notes" class="section">
+    <div class="card">
+      <div class="card-title">Questions to Decide</div>
+      <div class="card-sub">Tick them off as you go</div>
+      <div id="questions-list"></div>
+      <div class="add-row">
+        <input class="add-input" id="q-input" placeholder="Add a question...">
+        <button class="add-btn" onclick="addQuestion()">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Shared Notes</div>
+      <div class="card-sub">Free-form space for both of you</div>
+      <textarea class="notes-area" id="shared-notes" placeholder="Ideas, thoughts, reminders..."></textarea>
+      <div style="margin-top:10px;display:flex;align-items:center;">
+        <button class="save-btn" onclick="saveNotes()">Save Notes</button>
+        <span class="saved-tag" id="notes-saved">Saved ✓</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Budget Tracker</div>
+      <div class="card-sub">Rough estimates — add as you go</div>
+      <div id="budget-list"></div>
+      <div class="add-row">
+        <input class="add-input" id="b-item" placeholder="Item (e.g. Bar staff)">
+        <input class="add-input" id="b-amount" type="number" placeholder="Est. ($)" style="max-width:140px;">
+        <button class="add-btn" onclick="addBudget()">+ Add</button>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--fog);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;color:var(--silver);">Estimated total</span>
+        <span id="budget-total" style="font-size:20px;font-weight:500;color:var(--navy);">$0</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULTS = {
+  guests: [
+    {name:"Loz + Caz",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"James + Amie",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Jamie + Sarah",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Simon + Mandy",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Benny + Tanja",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Archie",list:"Matt",count:1,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Hugh + Caz",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Smiles (maybe Sussan)",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Andy Macca (maybe partner)",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Jerome + Amelia",list:"Both",count:2,rsvp:"maybe",ktd:false,notes:"Joint invite"},
+    {name:"Alex + Si",list:"Matt",count:2,rsvp:"maybe",ktd:false,notes:""},
+    {name:"Liam",list:"Matt",count:1,rsvp:"maybe",ktd:false,notes:""},
+  ],
+  trucks: [
+    {name:"Goldie Boy Burger Truck",contact:"Simon",note:"MD loves the idea of a cool food truck",emoji:"🍔"},
+    {name:"Tacos LA Taco Truck",contact:"Angel",note:"MD loves the idea of a cool food truck",emoji:"🌮"},
+  ],
+  drinks: {
+    wine:["Yarra Yering Dry Red — Yarra Valley (MD pick)"],
+    beer:["VB — for Dad","Peroni — for all"],
+    spirits:["Margarita cocktail","Isla Vodka — speak to Jerome / Doug / Andrew for a good deal"],
+    nonalc:["Coke","Coke Zero","Sprite","Stock standards"]
+  },
+  checklist: [
+    {text:"Book a celebrant",note:"Simple and personal",done:false},
+    {text:"Confirm venue with Mum & Dad",note:"Backyard setup — logistics",done:false},
+    {text:"Lock in food truck options",note:"Simon (Goldie Boy burgers), Angel (Tacos LA)",done:false},
+    {text:"Organise bar staff for the day",note:"Drinks chosen by Matt & Deej",done:false},
+    {text:"Contact Jerome, Doug & Andrew re: Isla pricing",note:"Get a good deal on vodka",done:false},
+    {text:"Matt to finalise beer selection",note:"VB + Peroni confirmed so far",done:false},
+    {text:"Deej to lead on wine choices",note:"Yarra Yering Dry Red shortlisted",done:false},
+    {text:"Build the wedding playlist",note:"We've got this one covered",done:false},
+    {text:"Decide on guest list final numbers",note:"Currently ~24 headcount, target 40–50",done:false},
+    {text:"Confirm dress code / vibe with guests",note:"Backyard chic? Smart casual?",done:false},
+  ],
+  questions: [
+    {text:"What are the absolute non-negotiables for each of us?",done:false},
+    {text:"What kind of look: backyard chic, colourful party, simple & classic?",done:false},
+    {text:"Do we want a rough budget range in the plan?",done:false},
+    {text:"What are the easiest ways to keep the day low-stress?",done:false},
+    {text:"Dress code — what are we telling guests?",done:false},
+    {text:"Deej — is there a second food truck option you want added?",done:false},
+  ],
+  budget: [],
+  notes: "",
+  deej: {}
+};
+
+const SAVED = null; /* DATA_PLACEHOLDER */
+let S = SAVED ? JSON.parse(JSON.stringify(SAVED)) : JSON.parse(JSON.stringify(DEFAULTS));
+let guestFilter = 'all';
+
+function load() {}
+function save() {
+  try { localStorage.setItem('wedding_v3', JSON.stringify(S)); } catch(e){}
+}
+
+function saveFile() {
+  const el = document.currentScript || document.querySelector('script:last-of-type');
+  const html = document.documentElement.outerHTML;
+  const updated = html.replace(
+    /const SAVED = .*?;.*?\/\* DATA_PLACEHOLDER \*\//,
+    'const SAVED = ' + JSON.stringify(S) + '; /* DATA_PLACEHOLDER */'
+  );
+  const blob = new Blob([updated], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'wedding_planner.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function showTab(t, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  renderGuests();
+  renderTrucks();
+  renderDrinks();
+  renderChecklist();
+  renderQuestions();
+  renderBudget();
+  loadDeej();
+  const sn = document.getElementById('shared-notes');
+  if(sn && S.notes) sn.value = S.notes;
+}
+
+function filterGuests(f, btn) {
+  guestFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGuests();
+}
+
+function renderGuests() {
+  const list = guestFilter==='all' ? S.guests : S.guests.filter(g=>g.list===guestFilter);
+  const totalH = S.guests.reduce((s,g)=>s+(parseInt(g.count)||1),0);
+  const yes = S.guests.filter(g=>g.rsvp==='yes').reduce((s,g)=>s+(parseInt(g.count)||1),0);
+  const maybe = S.guests.filter(g=>g.rsvp==='maybe').reduce((s,g)=>s+(parseInt(g.count)||1),0);
+  const pend = S.guests.filter(g=>g.rsvp==='pending').reduce((s,g)=>s+(parseInt(g.count)||1),0);
+
+  document.getElementById('guest-stats').innerHTML = `
+    <div class="stat"><div class="stat-num">${totalH}</div><div class="stat-label">Total Heads</div></div>
+    <div class="stat" style="background:var(--slate)"><div class="stat-num">${S.guests.length}</div><div class="stat-label">Groups / Couples</div></div>
+    <div class="stat" style="background:#2a3d2a"><div class="stat-num">${yes}</div><div class="stat-label">Confirmed</div></div>
+    <div class="stat" style="background:#3d3a2a"><div class="stat-num">${maybe+pend}</div><div class="stat-label">To Confirm</div></div>
+  `;
+  document.getElementById('guest-count').textContent = list.length + ' shown';
+
+  document.getElementById('guest-tbody').innerHTML = list.map(g => {
+    const i = S.guests.indexOf(g);
+    const rowClass = g.list==='Matt' ? 'row-matt' : g.list==='Deej' ? 'row-deej' : 'row-both';
+    return `<tr class="${rowClass}">
+      <td><input value="${g.name}" onchange="S.guests[${i}].name=this.value;save();" style="border:none;background:transparent;font-weight:500;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);width:100%;outline:none;cursor:text;" /></td>
+      <td><span class="group-badge group-${g.list}">${g.list}</span></td>
+      <td style="text-align:center;">
+        <select class="rsvp-select" onchange="changeCount(${i},this.value)" style="background:var(--fog);color:var(--slate);padding:3px 8px;border-radius:20px;border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;outline:none;">
+          <option value="1" ${parseInt(g.count)===1?'selected':''}>1</option>
+          <option value="2" ${parseInt(g.count)===2?'selected':''}>2</option>
+        </select>
+      </td>
+      <td>
+        <select class="rsvp-select rsvp-${g.rsvp}" onchange="changeRsvp(${i},this)" style="background:${rsvpBg(g.rsvp)};color:${rsvpColor(g.rsvp)};">
+          <option value="pending" ${g.rsvp==='pending'?'selected':''}>Pending</option>
+          <option value="yes" ${g.rsvp==='yes'?'selected':''}>Yes</option>
+          <option value="maybe" ${g.rsvp==='maybe'?'selected':''}>Maybe</option>
+          <option value="no" ${g.rsvp==='no'?'selected':''}>No</option>
+        </select>
+      </td>
+      <td style="text-align:center;">
+        <div onclick="toggleKtd(${i})" style="width:20px;height:20px;border-radius:4px;border:1.5px solid ${g.ktd?'#2a5a8a':'var(--mist)'};background:${g.ktd?'#2a5a8a':'transparent'};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+          ${g.ktd?'<svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+        </div>
+      </td>
+      <td><input value="${g.notes||''}" onchange="S.guests[${i}].notes=this.value;save();" placeholder="—" style="border:none;background:transparent;font-size:12px;color:var(--silver);width:100%;outline:none;cursor:text;font-family:'DM Sans',sans-serif;" /></td>
+      <td><button class="delete-btn" onclick="deleteGuest(${i})">×</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function rsvpBg(r){ return {yes:'#e8f4e8',no:'#fde8e8',maybe:'#e8eaec',pending:'#fdf6e8'}[r]||'#e8eaec'; }
+function rsvpColor(r){ return {yes:'#2d6a2d',no:'#8b2222',maybe:'#3a4a5c',pending:'#7a5c1a'}[r]||'#3a4a5c'; }
+
+function changeRsvp(i, sel) {
+  S.guests[i].rsvp = sel.value;
+  sel.style.background = rsvpBg(sel.value);
+  sel.style.color = rsvpColor(sel.value);
+  save();
+  setTimeout(renderGuests, 50);
+}
+
+function changeCount(i, val) {
+  S.guests[i].count = parseInt(val);
+  save();
+  setTimeout(renderGuests, 50);
+}
+function toggleKtd(i){ S.guests[i].ktd=!S.guests[i].ktd; save(); renderGuests(); }
+
+function addGuest() {
+  const name = document.getElementById('g-name').value.trim();
+  if(!name) return;
+  S.guests.push({name, list:document.getElementById('g-list').value, count:parseInt(document.getElementById('g-count').value)||1, rsvp:document.getElementById('g-rsvp').value, ktd:false, notes:document.getElementById('g-notes').value.trim()});
+  document.getElementById('g-name').value=''; document.getElementById('g-notes').value=''; document.getElementById('g-count').value='1';
+  save(); renderGuests();
+}
+function deleteGuest(i){ S.guests.splice(i,1); save(); renderGuests(); }
+
+function renderTrucks() {
+  const el = document.getElementById('trucks-list'); if(!el) return;
+  el.innerHTML = S.trucks.map((t,i)=>`
+    <div class="truck-card">
+      <div class="truck-icon">${t.emoji||'🚚'}</div>
+      <input value="${t.name}" onchange="S.trucks[${i}].name=this.value;save();" style="border:none;border-bottom:1px solid var(--fog);background:transparent;font-weight:500;font-size:14px;color:var(--navy);width:100%;outline:none;font-family:'DM Sans',sans-serif;padding-bottom:2px;margin-bottom:4px;" />
+      <input value="${t.contact||''}" placeholder="Contact" onchange="S.trucks[${i}].contact=this.value;save();" style="border:none;background:transparent;font-size:12px;color:var(--silver);width:100%;outline:none;font-family:'DM Sans',sans-serif;display:block;" />
+      <input value="${t.note||''}" placeholder="Note" onchange="S.trucks[${i}].note=this.value;save();" style="border:none;background:transparent;font-size:12px;color:var(--silver);width:100%;outline:none;font-family:'DM Sans',sans-serif;font-style:italic;display:block;" />
+      <button class="delete-btn" style="margin-top:8px;font-size:12px;" onclick="deleteTruck(${i})">Remove</button>
+    </div>`).join('');
+}
+function addTruck(){
+  const name=document.getElementById('t-name').value.trim(); if(!name) return;
+  S.trucks.push({name,contact:document.getElementById('t-contact').value.trim(),note:document.getElementById('t-note').value.trim(),emoji:'🚚'});
+  document.getElementById('t-name').value=''; document.getElementById('t-contact').value=''; document.getElementById('t-note').value='';
+  save(); renderTrucks();
+}
+function deleteTruck(i){ S.trucks.splice(i,1); save(); renderTrucks(); }
+
+function renderDrinks(){
+  ['wine','beer','spirits','nonalc'].forEach(k=>{
+    const el=document.getElementById(k+'-list'); if(!el) return;
+    el.innerHTML=(S.drinks[k]||[]).map((d,i)=>`
+      <div class="drink-row">
+        <input value="${d}" onchange="S.drinks['${k}'][${i}]=this.value;save();" style="border:none;background:transparent;font-size:13px;color:var(--ink);flex:1;outline:none;font-family:'DM Sans',sans-serif;width:100%;" />
+        <button class="delete-btn" onclick="deleteDrink('${k}',${i})">×</button>
+      </div>`).join('')||'<div style="font-size:13px;color:var(--silver);padding:8px 0">Nothing added yet</div>';
+  });
+}
+function addDrink(k){
+  const v=document.getElementById(k+'-input').value.trim(); if(!v) return;
+  if(!S.drinks[k]) S.drinks[k]=[];
+  S.drinks[k].push(v); document.getElementById(k+'-input').value='';
+  save(); renderDrinks();
+}
+function deleteDrink(k,i){ S.drinks[k].splice(i,1); save(); renderDrinks(); }
+
+function renderChecklist(){
+  const el=document.getElementById('checklist-items'); if(!el) return;
+  const done=S.checklist.filter(c=>c.done).length;
+  document.getElementById('check-progress').textContent=done+' / '+S.checklist.length+' done';
+  el.innerHTML=S.checklist.map((c,i)=>{
+    const isMatt = /matt/i.test(c.note+c.text);
+    const isDeej = /deej/i.test(c.note+c.text);
+    const bg = isMatt ? 'background:#eaf2f9;border-left:3px solid #7ab0d8;padding-left:10px;' : isDeej ? 'background:#fdf0f4;border-left:3px solid #e090a8;padding-left:10px;' : '';
+    return `
+    <div class="checklist-item" style="${bg}border-bottom:1px solid rgba(0,0,0,0.06);">
+      <div class="check-box ${c.done?'checked':''}" onclick="toggleCheck(${i})"></div>
+      <div style="flex:1">
+        <div class="check-label ${c.done?'done':''}">${c.text}</div>
+        ${c.note?`<div class="check-meta">${c.note}</div>`:''}
+      </div>
+      <button class="delete-btn" onclick="deleteCheck(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+function toggleCheck(i){ S.checklist[i].done=!S.checklist[i].done; save(); renderChecklist(); }
+function deleteCheck(i){ S.checklist.splice(i,1); save(); renderChecklist(); }
+function addCheckItem(){
+  const text=document.getElementById('check-input').value.trim(); if(!text) return;
+  S.checklist.push({text,note:document.getElementById('check-note').value.trim(),done:false});
+  document.getElementById('check-input').value=''; document.getElementById('check-note').value='';
+  save(); renderChecklist();
+}
+
+function renderQuestions(){
+  const el=document.getElementById('questions-list'); if(!el) return;
+  el.innerHTML=S.questions.map((q,i)=>`
+    <div class="checklist-item">
+      <div class="check-box ${q.done?'checked':''}" onclick="toggleQ(${i})"></div>
+      <div style="flex:1"><div class="check-label ${q.done?'done':''}">${q.text}</div></div>
+      <button class="delete-btn" onclick="deleteQ(${i})">×</button>
+    </div>`).join('');
+}
+function toggleQ(i){ S.questions[i].done=!S.questions[i].done; save(); renderQuestions(); }
+function deleteQ(i){ S.questions.splice(i,1); save(); renderQuestions(); }
+function addQuestion(){
+  const text=document.getElementById('q-input').value.trim(); if(!text) return;
+  S.questions.push({text,done:false});
+  document.getElementById('q-input').value='';
+  save(); renderQuestions();
+}
+
+function renderBudget(){
+  const el=document.getElementById('budget-list'); if(!el) return;
+  const total=S.budget.reduce((s,b)=>s+parseFloat(b.amount||0),0);
+  el.innerHTML=S.budget.map((b,i)=>`
+    <div class="budget-row">
+      <span style="font-size:14px">${b.item}</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:14px;font-weight:500;color:var(--navy)">$${parseFloat(b.amount).toLocaleString()}</span>
+        <button class="delete-btn" onclick="deleteBudget(${i})">×</button>
+      </div>
+    </div>`).join('')||'<div style="font-size:13px;color:var(--silver);padding:8px 0">No items yet</div>';
+  document.getElementById('budget-total').textContent='$'+total.toLocaleString();
+}
+function addBudget(){
+  const item=document.getElementById('b-item').value.trim(),amount=document.getElementById('b-amount').value;
+  if(!item||!amount) return;
+  S.budget.push({item,amount});
+  document.getElementById('b-item').value=''; document.getElementById('b-amount').value='';
+  save(); renderBudget();
+}
+function deleteBudget(i){ S.budget.splice(i,1); save(); renderBudget(); }
+
+function saveNotes(){
+  S.notes=document.getElementById('shared-notes').value; save();
+  const el=document.getElementById('notes-saved'); el.style.display='inline'; setTimeout(()=>el.style.display='none',2000);
+}
+function saveDeej(){
+  S.deej={vibe:document.getElementById('deej-vibe').value,musthave:document.getElementById('deej-musthave').value,style:document.getElementById('deej-style').value,avoid:document.getElementById('deej-avoid').value};
+  save();
+  const el=document.getElementById('deej-saved'); el.style.display='inline'; setTimeout(()=>el.style.display='none',2000);
+}
+function loadDeej(){
+  if(!S.deej) return;
+  ['vibe','musthave','style','avoid'].forEach(k=>{ const el=document.getElementById('deej-'+k); if(el&&S.deej[k]) el.value=S.deej[k]; });
+}
+
+render();
+</script>
+</body>
+</html>
